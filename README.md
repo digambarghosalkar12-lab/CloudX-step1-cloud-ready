@@ -397,7 +397,6 @@ See the [Wiki troubleshooting guide](wiki/Troubleshooting.md) for more cases.
 ├── scripts/                    setup and deployment helpers
 ├── infra/                      AWS CloudFormation
 ├── docs/                       architecture and deployment documents
-├── wiki/                       GitHub Wiki source pages
 ├── Dockerfile
 ├── docker-compose.yml
 └── Modelfile                   local Ollama model definition
