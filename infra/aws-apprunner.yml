@@ -1,0 +1,60 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CloudX on AWS App Runner with Amazon Bedrock
+Parameters:
+  AppName: {Type: String, Default: cloudx}
+  ImageIdentifier: {Type: String}
+  BedrockModelId: {Type: String}
+  AdminToken: {Type: String, NoEcho: true}
+Resources:
+  EcrAccessRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: build.apprunner.amazonaws.com}, Action: 'sts:AssumeRole'}]
+      ManagedPolicyArns: ['arn:aws:iam::aws:policy/service-role/AWSAppRunnerServicePolicyForECRAccess']
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: tasks.apprunner.amazonaws.com}, Action: 'sts:AssumeRole'}]
+      Policies:
+        - PolicyName: CloudXBedrockInvoke
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['bedrock:InvokeModel']
+                Resource: '*'
+              - Effect: Allow
+                Action: ['secretsmanager:GetSecretValue']
+                Resource: !Ref AdminSecret
+  AdminSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub '${AppName}-admin-token'
+      SecretString: !Ref AdminToken
+  Service:
+    Type: AWS::AppRunner::Service
+    Properties:
+      ServiceName: !Ref AppName
+      InstanceConfiguration: {InstanceRoleArn: !GetAtt InstanceRole.Arn}
+      HealthCheckConfiguration: {Protocol: HTTP, Path: /health, Interval: 10, Timeout: 5, HealthyThreshold: 1, UnhealthyThreshold: 5}
+      SourceConfiguration:
+        AutoDeploymentsEnabled: true
+        AuthenticationConfiguration: {AccessRoleArn: !GetAtt EcrAccessRole.Arn}
+        ImageRepository:
+          ImageIdentifier: !Ref ImageIdentifier
+          ImageRepositoryType: ECR
+          ImageConfiguration:
+            Port: '8000'
+            RuntimeEnvironmentVariables:
+              MODEL_PROVIDER: bedrock
+              MODEL_NAME: !Ref BedrockModelId
+              AWS_REGION: !Ref AWS::Region
+              CLOUDX_CONFIG_FILE: /tmp/cloudx-config.json
+            RuntimeEnvironmentSecrets:
+              CLOUDX_ADMIN_TOKEN: !Ref AdminSecret
+Outputs:
+  ServiceUrl: {Value: !Sub 'https://${Service.ServiceUrl}'}

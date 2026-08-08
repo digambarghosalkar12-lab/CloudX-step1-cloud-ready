@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Fix This",
+    "payload": {
+      "context": {},
+      "user_request": "fix this"
+    },
+    "expected": {
+      "intent": "TROUBLESHOOT",
+      "resolved_contains": [],
+      "unresolved_contains": [
+        "this"
+      ],
+      "constraint_contains": []
+    }
+  },
+  {
+    "name": "Continue",
+    "payload": {
+      "context": {},
+      "user_request": "continue"
+    },
+    "expected": {
+      "intent": "EXECUTE",
+      "resolved_contains": [],
+      "unresolved_nonempty": true,
+      "constraint_contains": []
+    }
+  },
+  {
+    "name": "Summarize Previous",
+    "payload": {
+      "context": {},
+      "user_request": "summarize the previous message"
+    },
+    "expected": {
+      "intent": "SUMMARIZE",
+      "resolved_contains": [],
+      "unresolved_contains": [
+        "previous message"
+      ],
+      "constraint_contains": []
+    }
+  },
+  {
+    "name": "Syntax Error",
+    "payload": {
+      "context": {
+        "current_file": "app.py",
+        "selected_text": "print(user_name",
+        "last_terminal_error": "SyntaxError: '(' was never closed"
+      },
+      "user_request": "fix this"
+    },
+    "expected": {
+      "intent": "TROUBLESHOOT",
+      "resolved_contains": [
+        "this"
+      ],
+      "unresolved_contains": [],
+      "constraint_contains": [],
+      "confidence_min": 0.9
+    }
+  },
+  {
+    "name": "Deployment Constraint",
+    "payload": {
+      "context": {},
+      "user_request": "deploy this but do not restart anything"
+    },
+    "expected": {
+      "intent": "EXECUTE",
+      "resolved_contains": [],
+      "unresolved_contains": [
+        "this"
+      ],
+      "constraint_contains": [
+        "do not restart anything"
+      ]
+    }
+  }
+]

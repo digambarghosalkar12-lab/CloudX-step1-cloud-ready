@@ -1,0 +1,54 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  model-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    volumes:
+      - ./Modelfile:/model/Modelfile:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        ollama pull qwen3:14b &&
+        ollama create cloudx-interpreter -f /model/Modelfile
+    restart: "no"
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      model-init:
+        condition: service_completed_successfully
+    environment:
+      APP_NAME: CloudX - Request Understanding Engine
+      APP_VERSION: 1.1.0
+      MODEL_PROVIDER: ollama
+      MODEL_ENDPOINT: http://ollama:11434
+      MODEL_NAME: cloudx-interpreter
+      MODEL_TIMEOUT_SECONDS: 180
+      MODEL_TEMPERATURE: 0
+      CLOUDX_ADMIN_TOKEN: ${CLOUDX_ADMIN_TOKEN:-}
+      CLOUDX_CONFIG_FILE: /app/data/cloudx-config.json
+    volumes:
+      - cloudx_config:/app/data
+    ports:
+      - "8000:8000"
+
+volumes:
+  ollama_data:
+  cloudx_config:
