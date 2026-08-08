@@ -417,7 +417,3 @@ for a hardened deployment. Before enterprise production use, add gateway identit
 authorization, centralized configuration, observability, rate limiting, privacy
 controls, high availability, performance testing, and an operational support plan.
 
-## License
-
-No license file is currently included. Add an organization-approved `LICENSE`
-before distributing or accepting external contributions.
